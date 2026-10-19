@@ -4,10 +4,12 @@ python3 tools/make_textures.py [<minecraft-client.jar>] -> textures/item/capture
 guide_book.png and icon.png under src/main/resources/assets/captureeggs. The jar defaults to the one in Loom's cache for 26.2.
 
 The capture egg is the vanilla egg's shape and shading: eggshell on top, ender-pearl teal below, a dark band with a
-gold clasp between them; the ultra capture egg the same in purple and diamond blue. The guide book is the template's book in the same teal. The icon is the egg, big, on a
-teal glow.
+gold clasp between them; the ultra capture egg the same in purple and diamond blue. The guide book is vanilla's book in
+the guide book's panel teal with a small capture egg on the cover, like the other mods' books. The icon is the egg,
+big, on a teal glow.
 """
 import io
+import math
 import os
 import sys
 import zipfile
@@ -23,13 +25,18 @@ SHELL = {0x4a: (128, 112, 88), 0x65: (150, 132, 104), 0x79: (186, 170, 140), 0x9
          0xc2: (238, 230, 210), 0xde: (255, 252, 240)}
 TEAL = {0x4a: (8, 52, 48), 0x65: (14, 74, 68), 0x79: (24, 100, 90), 0x9c: (34, 130, 116),
         0xc2: (52, 160, 142), 0xde: (120, 214, 196)}
+GOLD, GOLD_DARK = (255, 214, 82), (190, 136, 30)
 # the ultra capture egg: deep purple shell above diamond blue
 ULTRA_SHELL = {0x4a: (34, 14, 52), 0x65: (48, 20, 72), 0x79: (70, 32, 104), 0x9c: (96, 48, 140),
                0xc2: (124, 70, 176), 0xde: (186, 140, 230)}
 DIAMOND = {0x4a: (14, 72, 84), 0x65: (20, 102, 112), 0x79: (32, 148, 156), 0x9c: (60, 196, 196),
            0xc2: (110, 230, 222), 0xde: (210, 255, 250)}
 BAND = (34, 30, 38)
-GOLD, GOLD_DARK = (255, 214, 82), (190, 136, 30)
+COVER = (0x1F, 0x6B, 0x63)  # the guide book's panel teal
+# the capture egg on the book's cover lies along the cover: its long axis runs up the book to the upper right (2, -1),
+# its width across it (1, 1), like the leaf on Greek Trees' book
+COVER_EGG_CENTRE, COVER_EGG_LENGTH, COVER_EGG_WIDTH = (8.5, 5.0), 3.6, 2.4
+LEATHER = {(0x65, 0x4B, 0x17), (0x44, 0x25, 0x0A), (0x54, 0x3E, 0x13), (0x52, 0x2E, 0x10)}
 BAND_Y = 9  # the row of the band; the egg spans rows 3-13
 
 
@@ -66,15 +73,43 @@ def capture_egg(egg, shell=SHELL, bottom=TEAL, speckles=(TEAL[0x9c], TEAL[0xc2])
     return out
 
 
-def guide_book(template):
-    """The template's three-tone book (cover, cover shadow, pages) with a teal cover and a gold clasp."""
-    colours = {(70, 70, 80): (14, 74, 68), (120, 120, 135): (40, 140, 124)}
-    out = template.copy()
-    for y in range(out.height):
-        for x in range(out.width):
-            r, g, b, a = out.getpixel((x, y))
-            if a and (r, g, b) in colours:
-                out.putpixel((x, y), colours[(r, g, b)] + (a,))
+def cover_egg(x, y):
+    """The colour of the capture egg on the cover at pixel (x, y), or None: 4 x 4 samples per pixel in the egg's own
+    coordinates (t along it, -1 bottom to 1 top; s across it), coloured by zone, like the capture egg's texture."""
+    cx, cy = COVER_EGG_CENTRE
+    ax, ay = 2 / math.sqrt(5) * COVER_EGG_LENGTH, -1 / math.sqrt(5) * COVER_EGG_LENGTH
+    wx, wy = COVER_EGG_WIDTH / math.sqrt(2), COVER_EGG_WIDTH / math.sqrt(2)
+    det = ax * wy - wx * ay
+    hits = []
+    for sy in range(4):
+        for sx in range(4):
+            dx, dy = x + (sx + 0.5) / 4 - cx, y + (sy + 0.5) / 4 - cy
+            t, s = (wy * dx - wx * dy) / det, (-ay * dx + ax * dy) / det
+            if t * t + (s / (1 - 0.18 * t)) ** 2 <= 1:  # narrower towards the top
+                hits.append((t, s))
+    if len(hits) < 7:
+        return None
+    t = sum(h[0] for h in hits) / len(hits)
+    s = sum(h[1] for h in hits) / len(hits)
+    if abs(t) <= 0.15:
+        return GOLD if abs(s) < 0.35 else BAND
+    if t > 0.15:
+        return SHELL[0xde] if s < -0.2 and t > 0.35 else (SHELL[0x9c] if s > 0.45 else SHELL[0xc2])
+    return TEAL[0xde] if s < -0.3 else (TEAL[0x9c] if s > 0.4 else TEAL[0xc2])
+
+
+def guide_book(book):
+    """Vanilla's book with its leather in the guide book's panel teal and a capture egg lying on the cover, like the
+    other mods' books."""
+    out = book.copy()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = book.getpixel((x, y))
+            if not a or max(r, g, b) - min(r, g, b) < 16:  # the pages are grey
+                continue
+            egg = cover_egg(x, y) if (r, g, b) in LEATHER else None
+            f = r / 0x65  # 0x65: the red of the vanilla cover's main brown
+            out.putpixel((x, y), (egg or tuple(min(255, round(c * f)) for c in COVER)) + (a,))
     return out
 
 
@@ -105,10 +140,7 @@ def main():
     egg.save(os.path.join(ASSETS, 'textures', 'item', 'capture_egg.png'))
     capture_egg(vanilla(jar, 'egg'), ULTRA_SHELL, DIAMOND, (DIAMOND[0xc2], DIAMOND[0xde])) \
         .save(os.path.join(ASSETS, 'textures', 'item', 'ultra_capture_egg.png'))
-    book_path = os.path.join(ASSETS, 'textures', 'item', 'guide_book.png')
-    template = os.path.join(ROOT, '..', 'bcf-mod-template', 'skeleton', 'src', 'main', 'resources', 'assets',
-                            '__MODID__', 'textures', 'item', 'guide_book.png')
-    guide_book(Image.open(template).convert('RGBA')).save(book_path)
+    guide_book(vanilla(jar, 'book')).save(os.path.join(ASSETS, 'textures', 'item', 'guide_book.png'))
     icon(egg).save(os.path.join(ASSETS, 'icon.png'))
     print('wrote capture_egg.png, ultra_capture_egg.png, guide_book.png, icon.png')
 

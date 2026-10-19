@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+- The **guide book** item looks like the other mods' books: vanilla's book in teal with a capture egg on the
+  cover.
+
 ## 0.1.0
 - First version: the **Capture Egg** turns the mob it hits into its vanilla spawn egg, which keeps everything the mob
   had. Its chance falls with the mob's health: a chicken almost always, a zombie less often. Tamed animals only by
