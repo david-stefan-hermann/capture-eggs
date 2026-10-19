@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "captureeggs",
+  "version": "${version}",
+  "name": "Capture Eggs",
+  "description": "Throw a capture egg at a mob and it turns into its spawn egg, with its name, health, owner and everything else it had.",
+  "authors": [
+    "BaconCakeFactory"
+  ],
+  "contact": {
+    "sources": "https://github.com/david-stefan-hermann/capture-eggs"
+  },
+  "license": "MIT",
+  "icon": "assets/captureeggs/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "captureeggs.CaptureEggs"
+    ],
+    "client": [
+      "captureeggs.CaptureEggsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "bcfguidebooklib": ">=1.0.0",
+    "minecraft": "~26.2",
+    "java": ">=25"
+  }
+}

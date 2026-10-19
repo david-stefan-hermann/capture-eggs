@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " E ",
+    "EPE",
+    " E "
+  ],
+  "key": {
+    "E": "minecraft:egg",
+    "P": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "captureeggs:capture_egg",
+    "count": 4
+  }
+}

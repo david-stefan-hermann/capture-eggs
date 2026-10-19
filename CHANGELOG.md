@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0
+- First version: the **Capture Egg** turns the mob it hits into its vanilla spawn egg, which keeps everything the mob
+  had. Its chance falls with the mob's health: a chicken almost always, a zombie less often. Tamed animals only by
+  their owner.
+- **Ultra Capture Egg**: a capture egg in eight diamonds; catches bosses and the warden too, every time.
+- A spawn egg holding a caught mob sets a spawner's mob like any spawn egg.
+- **Capture Eggs Guide** in English and German.

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "DCD",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "C": "captureeggs:capture_egg"
+  },
+  "result": {
+    "id": "captureeggs:ultra_capture_egg"
+  }
+}
