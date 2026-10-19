@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+- The **guide book** item is in the capture egg's colours: shell with teal speckles, the dark band with the gold
+  clasp, teal below.
+
 ## 0.1.1
 - The **guide book** item looks like the other mods' books: vanilla's book in teal with a capture egg on the
   cover.
