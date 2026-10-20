@@ -2,13 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "DDD",
-    "DCD",
-    "DDD"
+    "DED",
+    "ACA",
+    "DND"
   ],
   "key": {
-    "D": "minecraft:diamond",
-    "C": "captureeggs:capture_egg"
+    "D": "minecraft:diamond_block",
+    "E": "minecraft:end_crystal",
+    "A": "minecraft:golden_apple",
+    "C": "captureeggs:capture_egg",
+    "N": "minecraft:nether_star"
   },
   "result": {
     "id": "captureeggs:ultra_capture_egg"

@@ -3,8 +3,8 @@
 Mob catching for Minecraft 26.2 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
 egg** drops in its place. Place the spawn egg and the same mob comes back, with its name, its health, its colour,
 its owner, a villager's trades and everything else it had. Small mobs are caught almost every time, strong ones less
-often, hurt ones more easily. Bosses and the warden need an **Ultra Capture Egg**, a capture egg wrapped in diamonds
-that catches every time. A tamed animal can only be caught by its owner. Everything is in its own creative tab,
+often, hurt ones more easily. Bosses and the warden need an **Ultra Capture Egg**, a costly capture egg that catches
+them half the time. A tamed animal can only be caught by its owner. Everything is in its own creative tab,
 *Capture Eggs*.
 
 > *"I didn't move the cow. I packed it."*
@@ -59,21 +59,23 @@ E P E      P = ender pearl
 
 ## Ultra Capture Egg
 
-A capture egg wrapped in diamonds. It catches what no other egg can: bosses and the warden.
+A capture egg set in diamond, gold, an end crystal and a nether star. It catches what no other egg can: bosses and the warden.
 
 > *"The wither fit. Barely."*
 
-**Crafting** – a capture egg in the middle, eight diamonds around it:
+**Crafting** – a capture egg in the middle, golden apples left and right, an end crystal above, a nether star below,
+diamond blocks in the corners:
 
 ```
-D D D      D = diamond
-D C D      C = capture egg
-D D D
+D E D      D = block of diamond   E = end crystal
+A C A      A = golden apple       C = capture egg
+D N D      N = nether star
 ```
 
 **Use**
 
-- Throw it like a capture egg. It catches every mob it hits (`ultraCaptureChance`, 100 by default), however strong.
+- Throw it like a capture egg. It catches 50 % of the mobs it hits (`ultraCaptureChance`), however strong. A mob that
+  breaks free keeps the egg.
 - The ender dragon is caught when the egg hits any part of its body. In the End, catching it counts as beating it:
   the exit portal and the dragon egg appear as after a kill.
 - The other rules still hold: someone else's pet stays, and so does a mob without a spawn egg.
@@ -110,7 +112,7 @@ breaks free keeps the egg. With the default config:
 | Horse (up to) | 30 | 50 % |
 | Iron golem | 100 | 10 % |
 
-Hurt a mob first and it is easier to catch. An ultra capture egg catches every time, whatever the mob. The book shows
+Hurt a mob first and it is easier to catch. An ultra capture egg catches half the time, whatever the mob. The book shows
 the numbers of the current config.
 
 ## Config
@@ -121,7 +123,7 @@ the numbers of the current config.
 {
   "captureChance": 100,
   "halfChanceHealth": 30.0,
-  "ultraCaptureChance": 100,
+  "ultraCaptureChance": 50,
   "maxHealthPercent": 100,
   "ownerOnly": true
 }

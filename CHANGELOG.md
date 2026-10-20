@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+- **Ultra Capture Egg** costs much more: a capture egg between two golden apples, an end crystal above, a nether star
+  below, blocks of diamond in the corners.
+- It catches half the time now (`ultraCaptureChance`, 50 by default, was 100). A mob that breaks free keeps the egg.
+  An existing `config/captureeggs.json` keeps its value.
+
 ## 0.1.2
 - The **guide book** item is in the capture egg's colours: shell with teal speckles, the dark band with the gold
   clasp, teal below.

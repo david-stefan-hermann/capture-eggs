@@ -32,7 +32,7 @@ public final class CaptureEggs implements ModInitializer {
     /** Thrown at a mob, it turns the mob into its spawn egg. */
     public static final Item CAPTURE_EGG = item("capture_egg", props -> new CaptureEggItem(props.stacksTo(16)));
 
-    /** A capture egg in eight diamonds: catches bosses too, and by default every time. */
+    /** A capture egg in diamond blocks, golden apples, an end crystal and a nether star: catches bosses too. */
     public static final Item ULTRA_CAPTURE_EGG = item("ultra_capture_egg", props -> new CaptureEggItem(props.stacksTo(16)
             .rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 

@@ -24,7 +24,7 @@ public final class Config {
          *  100, a zombie (20) 63, an iron golem (100) 10. */
         double halfChanceHealth = 30;
         /** Percent chance that an ultra capture egg catches the mob, whatever its health. */
-        int ultraCaptureChance = 100;
+        int ultraCaptureChance = 50;
         /** A mob is only caught at or below this percent of its health; above it the egg bounces off. */
         int maxHealthPercent = 100;
         /** Tamed animals can only be caught by their owner. */

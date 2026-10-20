@@ -290,11 +290,13 @@ final class DevSelfTest {
     }
 
     /**
-     * Ultra capture eggs with the default chance of 100%: the warden, the wither and the ender dragon (hit on a part of
+     * Ultra capture eggs set to a chance of 100%: the warden, the wither and the ender dragon (hit on a part of
      * its body, as a thrown egg always does) become their spawn eggs; the wither comes back with its health.
      */
     private void bosses() {
-        Config.set(new Config.Values());
+        Config.Values always = new Config.Values();
+        always.ultraCaptureChance = 100;
+        Config.set(always);
         BlockPos ground = platform();
         Warden warden = spawn(EntityTypes.WARDEN, ground);
         Capture.Result w = hit(warden, warden, alice, CaptureEggs.ULTRA_CAPTURE_EGG);
@@ -325,7 +327,7 @@ final class DevSelfTest {
 
     /**
      * The default chance: a chicken nearly always, a zombie less often, an iron golem seldom, a hurt zombie more
-     * easily, an ultra egg always; and 300 capture eggs thrown at zombies catch about as many as the chance says.
+     * easily, an ultra egg 50 in 100 whatever the mob; and 300 capture eggs thrown at zombies catch about as many as the chance says.
      */
     private void chance() {
         Config.set(new Config.Values());
@@ -334,8 +336,8 @@ final class DevSelfTest {
         Mob probe = spawn(EntityTypes.ZOMBIE, ground);
         int ultra = Capture.chance(probe, true);
         probe.discard();
-        check("chance: chicken >= 90, zombie 55-70, iron golem <= 15, zombie at 5 health >= 85, ultra 100",
-                chicken >= 90 && zombie >= 55 && zombie <= 70 && golem <= 15 && hurt >= 85 && ultra == 100,
+        check("chance: chicken >= 90, zombie 55-70, iron golem <= 15, zombie at 5 health >= 85, ultra 50",
+                chicken >= 90 && zombie >= 55 && zombie <= 70 && golem <= 15 && hurt >= 85 && ultra == 50,
                 "chicken " + chicken + ", zombie " + zombie + ", golem " + golem + ", hurt zombie " + hurt + ", ultra " + ultra);
         int caught = 0, tries = 300;
         for (int i = 0; i < tries; i++) {
@@ -382,11 +384,12 @@ final class DevSelfTest {
         ItemStack guide = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, book, level)
                 .map(h -> h.value().assemble(book)).orElse(ItemStack.EMPTY);
         check("an egg and a book give the guide", guide.is(CaptureEggs.GUIDE_BOOK), guide.toString());
-        ItemStack d = new ItemStack(Items.DIAMOND);
-        CraftingInput ring = CraftingInput.of(3, 3, List.of(d, d, d, d, new ItemStack(CaptureEggs.CAPTURE_EGG), d, d, d, d));
+        ItemStack d = new ItemStack(Items.DIAMOND_BLOCK), a = new ItemStack(Items.GOLDEN_APPLE);
+        CraftingInput ring = CraftingInput.of(3, 3, List.of(d, new ItemStack(Items.END_CRYSTAL), d,
+                a, new ItemStack(CaptureEggs.CAPTURE_EGG), a, d, new ItemStack(Items.NETHER_STAR), d));
         ItemStack ultra = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, ring, level)
                 .map(h -> h.value().assemble(ring)).orElse(ItemStack.EMPTY);
-        check("a capture egg in eight diamonds gives an ultra capture egg", ultra.is(CaptureEggs.ULTRA_CAPTURE_EGG)
+        check("a capture egg in diamond blocks, golden apples, an end crystal and a nether star gives an ultra capture egg", ultra.is(CaptureEggs.ULTRA_CAPTURE_EGG)
                 && ultra.getCount() == 1, ultra.toString());
     }
 
