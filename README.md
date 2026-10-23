@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/captureeggs/icon.png" alt="Capture Eggs logo: the capture egg, eggshell on top, teal below, with a gold clasp" width="128" align="right">
 
-Mob catching for Minecraft 26.2 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
+Mob catching for Minecraft 26.3 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
 egg** drops in its place. Place the spawn egg and the same mob comes back, with its name, its health, its colour,
 its owner, a villager's trades and everything else it had. Small mobs are caught almost every time, strong ones less
 often, hurt ones more easily. Bosses and the warden need an **Ultra Capture Egg**, a costly capture egg that catches
@@ -14,7 +14,7 @@ them half the time. A tamed animal can only be caught by its owner. Everything i
 ## Download
 
 Get `captureeggs-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/capture-eggs) or the
-[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.2, Fabric Loader 0.19.3+ and Java 25.
+[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25.
 
 ## The guide book
 
