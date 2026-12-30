@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- **Breezes** can be caught: they no longer turn capture eggs and ultra capture eggs away, thrown by hand or by a
+  dispenser. Arrows, snowballs and everything else still fly back.
+- A **spawn egg holding a caught mob**, used on a mob of its kind, lets the caught mob out there. It used to be spent on
+  a baby, and the caught mob was lost. Plain spawn eggs still make a baby.
+- A released mob comes back **exactly as it was caught**: no random item in an empty hand, no random armour, no rider.
+  Eggs filled with an older version benefit too.
+
 ## 0.2.0
 - **Ultra Capture Egg** costs much more: a capture egg between two golden apples, an end crystal above, a nether star
   below, blocks of diamond in the corners.

@@ -5,6 +5,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.level.block.DispenserBlock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,11 +30,13 @@ public final class CaptureEggs implements ModInitializer {
     public static final Item GUIDE_BOOK = item("guide_book", props -> new GuideBookItem(props.stacksTo(1), GuideBook.BOOK));
 
     /** Thrown at a mob, it turns the mob into its spawn egg. */
-    public static final Item CAPTURE_EGG = item("capture_egg", props -> new CaptureEggItem(props.stacksTo(16)));
+    public static final Item CAPTURE_EGG = item("capture_egg", props -> new CaptureEggItem(props.stacksTo(16)
+            .dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
 
     /** A capture egg in diamond blocks, golden apples, an end crystal and a nether star: catches bosses too. */
     public static final Item ULTRA_CAPTURE_EGG = item("ultra_capture_egg", props -> new CaptureEggItem(props.stacksTo(16)
-            .rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+            .dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE).rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
 
     public static final EntityType<ThrownCaptureEgg> CAPTURE_EGG_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             id("capture_egg"), EntityType.Builder.<ThrownCaptureEgg>of(ThrownCaptureEgg::new, MobCategory.MISC)
@@ -63,8 +65,6 @@ public final class CaptureEggs implements ModInitializer {
                     out.accept(ULTRA_CAPTURE_EGG);
                 })
                 .build());
-        DispenserBlock.registerProjectileBehavior(CAPTURE_EGG);
-        DispenserBlock.registerProjectileBehavior(ULTRA_CAPTURE_EGG);
         DevSelfTest.register();
         LOGGER.info("Capture Eggs ready (chance {}% halved every {} health, ultra {}%, mobs at or below {}% health)",
                 Config.get().captureChance(), Config.get().halfChanceHealth(), Config.get().ultraCaptureChance(),

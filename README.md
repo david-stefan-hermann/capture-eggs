@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/assets/captureeggs/icon.png" alt="Capture Eggs logo: the capture egg, eggshell on top, teal below, with a gold clasp" width="128" align="right">
 
-Mob catching for Minecraft 26.3 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
+Mob catching for Minecraft 26.4.1 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
 egg** drops in its place. Place the spawn egg and the same mob comes back, with its name, its health, its colour,
 its owner, a villager's trades and everything else it had. Small mobs are caught almost every time, strong ones less
 often, hurt ones more easily. Bosses and the warden need an **Ultra Capture Egg**, a costly capture egg that catches
@@ -14,7 +14,7 @@ them half the time. A tamed animal can only be caught by its owner. Everything i
 ## Download
 
 Get `captureeggs-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/capture-eggs) or the
-[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25.
+[GitHub releases](../../releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.4.1, Fabric Loader 0.20.1+ and Java 25.
 
 ## The guide book
 
@@ -64,7 +64,8 @@ E P E      P = ender pearl
 
 - Right-click throws the egg. When it hits a mob, the mob turns into its spawn egg, which drops where the mob stood.
   The spawn egg's tooltip names the mob it holds.
-- Right-click a block with the spawn egg: the mob appears there. On a monster spawner it sets the spawner's mob
+- Right-click a block with the spawn egg: the mob appears there. Used on a mob of its kind, it lets the caught mob out
+  there too, instead of making a baby as a plain spawn egg does. On a monster spawner it sets the spawner's mob
   instead, like any spawn egg, and is used up: the caught mob itself is gone then, the spawner makes new ones of its
   kind.
 - A dispenser throws capture eggs too.
@@ -96,11 +97,13 @@ D N D      N = nether star
 
 ## Catching
 
-Every mob with a spawn egg can be caught, with a few exceptions.
+Every mob with a spawn egg can be caught, with a few exceptions. A breeze turns arrows and snowballs away, but not
+these eggs.
 
 **What the egg keeps:** everything the mob saves: name, health, age, colour and variant, saddle and armour, chest
 contents, owner, a villager's job and trades. A leash drops as a lead. The released mob never despawns, so a caught
-zombie stays where you put it. Riders are thrown off before the mob is caught.
+zombie stays where you put it. Riders are thrown off before the mob is caught. Nothing is added either: an empty hand stays
+empty, an adult stays an adult, and no rider comes along.
 
 **Rules**
 
@@ -160,8 +163,9 @@ Java 25, `./gradlew build` → `build/libs/captureeggs-<version>.jar`. Needs
 
 - `./gradlew runServer -PselfTest`: the dev server throws capture eggs at mobs on platforms high above spawn, releases
   them again through the vanilla spawn egg and checks what they kept, the rules, ultra eggs on the warden, the wither
-  and the dragon, the chance (also against 300 zombies), a real throw, a caught egg on a spawner, the recipes and the
-  book's keys; it writes `run/captureeggs-selftest/summary.txt` and stops (`captureeggs.DevSelfTest`).
+  and the dragon, the chance (also against 300 zombies), a real throw, breezes, a caught egg on a spawner and on a mob
+  of its kind, that nothing is added to a released mob, the recipes and the book's keys; it writes
+  `run/captureeggs-selftest/summary.txt` and stops (`captureeggs.DevSelfTest`).
 - `./gradlew runClient -PbookShots`: every page of the guide book as `run/screenshots/book_captureeggs_<language>_<nr>.png`.
 - `python3 tools/make_textures.py`: both eggs, the guide book and the icon, drawn from the vanilla egg.
 - The guide book's content is `captureeggs.GuideBook`, its texts are in the language files.

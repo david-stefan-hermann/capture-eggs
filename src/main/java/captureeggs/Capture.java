@@ -31,7 +31,8 @@ import java.util.Optional;
 
 /**
  * What happens when a capture egg hits an entity: the mob becomes its vanilla spawn egg, which carries everything the
- * mob saves (name, health, variant, owner, trades, inventory, ...). Placing the egg spawns the same mob again.
+ * mob saves (name, health, variant, owner, trades, inventory, ...). Placing the egg spawns the same mob again
+ * ({@link CaughtMob}).
  */
 public final class Capture {
     /**
@@ -132,7 +133,7 @@ public final class Capture {
         Component name = mob.hasCustomName()
                 ? Component.translatable("item.captureeggs.spawn_egg.named", mob.getCustomName(), type.getDescription())
                 : type.getDescription();
-        egg.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.captureeggs.spawn_egg.holds",
+        egg.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable(CaughtMob.HOLDS,
                 name).withStyle(ChatFormatting.GRAY).withStyle(s -> s.withItalic(false)))));
         return Optional.of(egg);
     }

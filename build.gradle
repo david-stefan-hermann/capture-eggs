@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.2'
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
     id 'me.modmuss50.mod-publish-plugin' version '1.0.0'
 }
 
@@ -99,7 +99,7 @@ jar {
 publishMods {
     file = tasks.named('jar').flatMap { it.archiveFile }
     changelog = provider { topChangelogSection() }
-    type = BETA
+    type = ALPHA
     displayName = "Capture Eggs ${project.version}"
     version = project.version.toString()
     modLoaders.add("fabric")

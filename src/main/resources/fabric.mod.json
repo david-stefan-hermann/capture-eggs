@@ -21,11 +21,14 @@
       "captureeggs.CaptureEggsClient"
     ]
   },
+  "mixins": [
+    "captureeggs.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "bcfguidebooklib": ">=1.0.0",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4.1",
     "java": ">=25"
   }
 }

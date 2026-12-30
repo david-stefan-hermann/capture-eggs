@@ -8,6 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -27,15 +30,21 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -53,13 +62,13 @@ import java.util.UUID;
  * Dev-only check, active with {@code -Dcaptureeggs.selftest} ({@code ./gradlew runServer -PselfTest}): throws capture
  * eggs at mobs on platforms high above spawn, releases the spawn eggs again through vanilla's spawn egg, checks what
  * the mobs kept, the rules (bosses, other players' pets, health), ultra eggs on bosses, the chance, a real throw, a
- * caught egg on a spawner, the recipes and the book's keys, writes run/captureeggs-selftest/summary.txt and stops the server.
+ * caught egg on a spawner and on a mob of its kind, breezes, empty hands, the recipes and the book's keys, writes run/captureeggs-selftest/summary.txt and stops the server.
  */
 final class DevSelfTest {
     private static final String PROPERTY = "captureeggs.selftest";
     private static final int Y = 200;
     /** Platforms, one per chunk, every fourth chunk along x. */
-    private static final int SLOTS = 24;
+    private static final int SLOTS = 36;
     /** The most ticks to wait for the platforms' chunks to generate and tick (software rendering is slow). */
     private static final int WARM_UP = 20 * 120;
     private static int ticks;
@@ -145,6 +154,9 @@ final class DevSelfTest {
         bosses();
         chance();
         spawner();
+        breeze();
+        ownKind(server);
+        nothingRolled();
         recipes(server);
         bookKeys();
     }
@@ -372,6 +384,135 @@ final class DevSelfTest {
                 && spawner.contains("minecraft:cow"), result + ", " + spawner);
     }
 
+    /** Both eggs, by hand and from a dispenser, catch a breeze in flight; an arrow and a snowball still fly back. */
+    private void breeze() {
+        Config.Values always = sure();
+        always.ultraCaptureChance = 100;
+        Config.set(always);
+        BlockPos ground = platform();
+        for (Item item : List.of(CaptureEggs.CAPTURE_EGG, CaptureEggs.ULTRA_CAPTURE_EGG)) {
+            for (FakePlayer thrower : new FakePlayer[]{alice, null}) {
+                Mob breeze = spawn(EntityTypes.BREEZE, ground.offset(0, 0, 4));
+                breeze.setNoAi(true);
+                ThrownCaptureEgg egg = new ThrownCaptureEgg(level, ground.getX() + 0.5, ground.getY() + 0.9,
+                        ground.getZ() + 0.5, new ItemStack(item));
+                egg.setOwner(thrower);
+                fly(egg);
+                check("breeze caught by " + item + (thrower == null ? " from a dispenser" : " by hand"),
+                        breeze.isRemoved() && egg.used() && !droppedNear(ground, Items.BREEZE_SPAWN_EGG).isEmpty(),
+                        "removed " + breeze.isRemoved() + ", used " + egg.used());
+                breeze.discard();
+            }
+        }
+        Mob breeze = spawn(EntityTypes.BREEZE, ground.offset(0, 0, 4));
+        breeze.setNoAi(true);
+        Vec3 from = new Vec3(ground.getX() + 0.5, ground.getY() + 0.9, ground.getZ() + 0.5);
+        for (Projectile other : List.of(new Snowball(level, from.x, from.y, from.z, new ItemStack(Items.SNOWBALL)),
+                new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null))) {
+            other.shoot(0, 0.02, 1, 1.5f, 0);
+            level.addFreshEntity(other);
+            int ticks = 0;
+            while (!other.isRemoved() && other.getDeltaMovement().z > 0 && ticks++ < 10) {
+                other.tick();
+            }
+            check("breeze still deflects " + other.getType().getDescription().getString(), !other.isRemoved()
+                    && other.getDeltaMovement().z < 0 && breeze.isAlive() && breeze.getHealth() == breeze.getMaxHealth(),
+                    "motion " + other.getDeltaMovement());
+            other.discard();
+        }
+        breeze.discard();
+        Config.set(sure());
+    }
+
+    /** A filled egg used on a mob of its kind lets the caught mob out; a plain egg makes a baby as always. */
+    private void ownKind(MinecraftServer server) {
+        BlockPos ground = platform();
+        for (EntityType<? extends Mob> type : List.of(EntityTypes.COW, EntityTypes.CREEPER, EntityTypes.ZOMBIE, EntityTypes.FOX)) {
+            for (InteractionHand hand : InteractionHand.values()) {
+                for (GameType mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+                    ItemStack egg = filled(type, ground, "Bessie");
+                    Mob clicked = spawn(type, ground);
+                    clicked.setNoAi(true);
+                    alice.setGameMode(mode);
+                    alice.setItemInHand(hand, egg);
+                    InteractionResult result = clicked.interact(alice, hand, Vec3.ZERO);
+                    int left = alice.getItemInHand(hand).getCount();
+                    List<? extends Mob> mobs = mobsNear(type, ground);
+                    boolean out = mobs.size() == 2 && mobs.stream().anyMatch(m -> m != clicked && !m.isBaby()
+                            && m.hasCustomName() && m.getCustomName().getString().equals("Bessie")
+                            && m.position().distanceTo(clicked.position()) < 0.1);
+                    check("filled " + BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + " egg on its kind, " + hand + ", " + mode,
+                            result.consumesAction() && out && left == (mode == GameType.CREATIVE ? 1 : 0),
+                            result.getClass().getSimpleName() + ", mobs " + mobs.size() + ", eggs left " + left);
+                    alice.setItemInHand(hand, ItemStack.EMPTY);
+                    mobs.forEach(Entity::discard);
+                }
+            }
+        }
+        alice.setGameMode(GameType.SURVIVAL);
+        Mob cow = spawn(EntityTypes.COW, ground);
+        alice.setItemInHand(InteractionHand.MAIN_HAND, filled(EntityTypes.PIG, ground, "Porky"));
+        cow.interact(alice, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        check("filled pig egg on a cow does nothing", mobsNear(EntityTypes.PIG, ground).isEmpty()
+                && alice.getMainHandItem().getCount() == 1, "");
+        alice.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COW_SPAWN_EGG));
+        cow.interact(alice, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        List<? extends Mob> cows = mobsNear(EntityTypes.COW, ground);
+        check("plain cow egg on a cow still makes a baby", cows.size() == 2 && cows.stream().anyMatch(LivingEntity::isBaby)
+                && alice.getMainHandItem().isEmpty(), "cows " + cows.size());
+        cows.forEach(Entity::discard);
+
+        ItemStack creeperEgg = filled(EntityTypes.CREEPER, ground, "Boomer");
+        Mob creeper = spawn(EntityTypes.CREEPER, ground);
+        Difficulty before = level.getDifficulty();
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        alice.setItemInHand(InteractionHand.MAIN_HAND, creeperEgg);
+        creeper.interact(alice, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        check("filled creeper egg in peaceful is kept", alice.getMainHandItem().getCount() == 1, "");
+        server.setDifficulty(before, true);
+        alice.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        mobsNear(EntityTypes.CREEPER, ground).forEach(Entity::discard);
+    }
+
+    /**
+     * What the caught mob did not have, it does not get: 60 bare, adult mobs of every kind that vanilla likes to equip
+     * come back bare, adult, alone and not riding. A plain spawn egg still equips its mob.
+     */
+    private void nothingRolled() {
+        BlockPos ground = platform();
+        for (EntityType<? extends Mob> type : List.of(EntityTypes.SKELETON, EntityTypes.ZOMBIE, EntityTypes.FROSTBITE,
+                EntityTypes.FOX, EntityTypes.SPIDER, EntityTypes.PILLAGER, EntityTypes.PIGLIN, EntityTypes.DROWNED)) {
+            ItemStack egg = filled(type, ground, "Bare");
+            Mob reloaded = type.create(level, EntitySpawnReason.COMMAND); // as the caught mob comes from a saved chunk
+            egg.get(DataComponents.ENTITY_DATA).loadInto(reloaded);
+            CompoundTag caught = withoutPlainAttributes(reloaded);
+            String extra = "";
+            for (int i = 0; i < 60 && extra.isEmpty(); i++) {
+                Mob back = release(egg.copy(), ground, type);
+                if (back == null) {
+                    extra = "nothing came back";
+                    break;
+                }
+                for (EquipmentSlot slot : EquipmentSlot.values()) {
+                    if (!back.getItemBySlot(slot).isEmpty()) {
+                        extra += slot + " " + back.getItemBySlot(slot) + " ";
+                    }
+                }
+                extra += back.isBaby() ? "baby " : "";
+                extra += back.isPassenger() || back.isVehicle() ? "rides or is ridden " : "";
+                CompoundTag now = withoutPlainAttributes(back);
+                extra += now.equals(caught) ? "" : "saves something else: " + now + " instead of " + caught;
+                level.getEntitiesOfClass(Mob.class, new AABB(ground).inflate(4)).forEach(Entity::discard);
+            }
+            check("bare " + BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + " comes back as it was, 60 times", extra.isEmpty(), extra);
+        }
+        Mob plain = release(new ItemStack(Items.SKELETON_SPAWN_EGG), ground, EntityTypes.SKELETON);
+        check("plain skeleton egg still gives a bow", plain != null && plain.getMainHandItem().is(Items.BOW), "");
+        if (plain != null) {
+            plain.discard();
+        }
+    }
+
     // ------------------------------------------------------------------ recipes and book
 
     private void recipes(MinecraftServer server) {
@@ -447,6 +588,34 @@ final class DevSelfTest {
         egg.setOwner(owner);
         level.addFreshEntity(egg);
         return egg;
+    }
+
+    /** What the mob saves; attributes at their base value without a bonus appear there as soon as the mob uses them. */
+    private static CompoundTag withoutPlainAttributes(Mob mob) {
+        CompoundTag tag = data(Capture.spawnEgg(mob).orElseThrow());
+        tag.getListOrEmpty("attributes").removeIf(a -> !a.toString().contains("modifiers"));
+        return tag;
+    }
+
+    private void fly(ThrownCaptureEgg egg) {
+        egg.shoot(0, 0.02, 1, 1.5f, 0);
+        level.addFreshEntity(egg);
+        for (int ticks = 0; !egg.isRemoved() && ticks < 60; ticks++) {
+            egg.tick();
+        }
+    }
+
+    /** The egg of a freshly caught, bare mob named {@code name}. */
+    private ItemStack filled(EntityType<? extends Mob> type, BlockPos pos, String name) {
+        Mob mob = spawn(type, pos);
+        mob.setNoAi(true);
+        mob.setCustomName(Component.literal(name));
+        hit(mob, alice);
+        return droppedNear(pos, SpawnEggItem.byId(type).orElseThrow().value());
+    }
+
+    private <T extends Mob> List<T> mobsNear(EntityType<T> type, BlockPos pos) {
+        return level.getEntities(type, new AABB(pos).inflate(4), e -> !e.isRemoved());
     }
 
     /** Hands the hit to a thrown egg directly; finding the hit in flight is {@link #realThrow}. */

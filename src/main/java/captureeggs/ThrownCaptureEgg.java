@@ -5,7 +5,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +55,16 @@ public class ThrownCaptureEgg extends ThrowableItemProjectile {
         for (int i = 0; i < 8; i++) {
             level().addParticle(particle, getX(), getY(), getZ(), 0.0, 0.0, 0.0);
         }
+    }
+
+    /** A breeze turns every thrown thing away, except these eggs; anything else it deflects as before. */
+    @Override
+    protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hit) {
+        if (hit instanceof EntityHitResult target && target.getEntity() instanceof Breeze) {
+            onHit(hit);
+            return ProjectileDeflection.NONE;
+        }
+        return super.hitTargetOrDeflectSelf(hit);
     }
 
     @Override

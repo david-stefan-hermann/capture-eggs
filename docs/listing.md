@@ -1,6 +1,6 @@
 # Capture Eggs
 
-Mob catching for Minecraft 26.3 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
+Mob catching for Minecraft 26.4.1 (Fabric). Throw a **Capture Egg** at a mob: the mob is gone and its vanilla **spawn
 egg** drops in its place. Place the spawn egg and the same mob comes back, with its name, its health, its colour,
 its owner, a villager's trades and everything else it had. Small mobs are caught almost every time, strong ones less
 often, hurt ones more easily. Bosses and the warden need an **Ultra Capture Egg**, a costly capture egg that catches
@@ -12,7 +12,7 @@ them half the time. A tamed animal can only be caught by its owner. Everything i
 ## Download
 
 Get `captureeggs-<version>.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/capture-eggs) or the
-[GitHub releases](https://github.com/david-stefan-hermann/capture-eggs/releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.3, Fabric Loader 0.19.5+ and Java 25.
+[GitHub releases](https://github.com/david-stefan-hermann/capture-eggs/releases) and put it into `mods/` on the client and the server, next to Fabric API. Requires Minecraft 26.4.1, Fabric Loader 0.20.1+ and Java 25.
 
 ## The guide book
 
@@ -22,7 +22,7 @@ closes it; the eggs' tabs are on the left, the topics' on the right.
 
 This page follows the book chapter by chapter and adds the details that do not fit on its pages.
 
-![The guide book open on the Capture Egg chapter](https://raw.githubusercontent.com/david-stefan-hermann/capture-eggs/26.3/docs/book.png)
+![The guide book open on the Capture Egg chapter](https://raw.githubusercontent.com/david-stefan-hermann/capture-eggs/26.4.1/docs/book.png)
 
 ## Getting Started
 
@@ -50,7 +50,8 @@ E P E      P = ender pearl
 
 - Right-click throws the egg. When it hits a mob, the mob turns into its spawn egg, which drops where the mob stood.
   The spawn egg's tooltip names the mob it holds.
-- Right-click a block with the spawn egg: the mob appears there. On a monster spawner it sets the spawner's mob
+- Right-click a block with the spawn egg: the mob appears there. Used on a mob of its kind, it lets the caught mob out
+  there too, instead of making a baby as a plain spawn egg does. On a monster spawner it sets the spawner's mob
   instead, like any spawn egg, and is used up: the caught mob itself is gone then, the spawner makes new ones of its
   kind.
 - A dispenser throws capture eggs too.
@@ -82,11 +83,13 @@ D N D      N = nether star
 
 ## Catching
 
-Every mob with a spawn egg can be caught, with a few exceptions.
+Every mob with a spawn egg can be caught, with a few exceptions. A breeze turns arrows and snowballs away, but not
+these eggs.
 
 **What the egg keeps:** everything the mob saves: name, health, age, colour and variant, saddle and armour, chest
 contents, owner, a villager's job and trades. A leash drops as a lead. The released mob never despawns, so a caught
-zombie stays where you put it. Riders are thrown off before the mob is caught.
+zombie stays where you put it. Riders are thrown off before the mob is caught. Nothing is added either: an empty hand stays
+empty, an adult stays an adult, and no rider comes along.
 
 **Rules**
 
@@ -143,4 +146,4 @@ Source and issues: https://github.com/david-stefan-hermann/capture-eggs
 
 ## License
 
-MIT, see [LICENSE](https://github.com/david-stefan-hermann/capture-eggs/blob/26.3/LICENSE). By BaconCakeFactory.
+MIT, see [LICENSE](https://github.com/david-stefan-hermann/capture-eggs/blob/26.4.1/LICENSE). By BaconCakeFactory.
